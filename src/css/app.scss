@@ -1,0 +1,124 @@
+// app global css in SCSS form
+
+/* Tooltips más legibles en todo el sitio (igual que frontend-isp). */
+.q-tooltip {
+  font-size: 13px !important;
+  line-height: 1.35 !important;
+  padding: 6px 10px !important;
+  max-width: 320px !important;
+}
+
+/* Botón flotante del celular por encima de las columnas fijas de las tablas. */
+.q-page-sticky {
+  z-index: 10;
+}
+
+/* Opciones del desplegable centradas (popup-content-class="opc-center"). */
+.opc-center .q-item__section {
+  align-items: center;
+  text-align: center;
+}
+
+/* Columna de Acciones fija a la derecha para no perderla al desplazar la tabla. */
+.tabla-acciones-fija {
+  tbody tr {
+    background-color: #fff;
+  }
+
+  th:last-child,
+  td:last-child {
+    position: sticky;
+    right: 0;
+  }
+
+  th:last-child {
+    z-index: 3;
+  }
+
+  td:last-child {
+    z-index: 1;
+    background-color: inherit;
+    border-left: 1px solid rgba(0, 0, 0, 0.08);
+  }
+}
+
+body.body--dark .tabla-acciones-fija {
+  tbody tr {
+    background-color: #1d1d1d;
+  }
+
+  td:last-child {
+    border-left-color: rgba(255, 255, 255, 0.12);
+  }
+}
+
+/* Tarjetas de resumen del panel. */
+.tarjeta-resumen {
+  border-radius: 12px;
+}
+
+/* Diálogos: cabecera con icono y filas de opción. */
+.dlg-icono {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: rgba(25, 118, 210, 0.1);
+  color: $primary;
+
+  &.peligro {
+    background: rgba(193, 0, 21, 0.1);
+    color: $negative;
+  }
+}
+
+.dlg-seccion {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #78909c;
+  margin-bottom: 10px;
+}
+
+.fila-opcion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  transition: border-color 0.15s, background-color 0.15s;
+
+  &.activa {
+    border-color: rgba(38, 166, 154, 0.55);
+    background: rgba(38, 166, 154, 0.06);
+  }
+}
+
+/* Botones de la barra de un bucket: fondo suave, la rueda gira al pasar el mouse. */
+.btn-suave {
+  background: rgba(25, 118, 210, 0.08);
+  transition: background-color 0.15s;
+
+  &:hover {
+    background: rgba(25, 118, 210, 0.16);
+  }
+
+  &.gira:hover .q-icon {
+    transform: rotate(90deg);
+  }
+
+  .q-icon {
+    transition: transform 0.3s;
+  }
+}
+
+.zona-peligro {
+  border: 1px solid rgba(193, 0, 21, 0.3);
+  background: rgba(193, 0, 21, 0.04);
+  border-radius: 12px;
+}
