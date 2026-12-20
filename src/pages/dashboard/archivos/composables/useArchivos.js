@@ -21,6 +21,18 @@ export const useArchivos = () => {
   const siguiente = ref("");
   const filter = ref("");
 
+  // El peso de las carpetas llega aparte para no retrasar el listado
+  const pesarCarpetas = async () => {
+    const origen = `${bucket.value}|${prefijo.value}`;
+    try {
+      const { data } = await api.get(`/_admin/buckets/${bucket.value}/folder-sizes`, { params: { prefix: prefijo.value } });
+      if (origen !== `${bucket.value}|${prefijo.value}`) return; // ya navegó a otra carpeta
+      filas.value = filas.value.map((f) => (f.tipo === "carpeta" ? { ...f, size: data[f.key] ?? 0 } : f));
+    } catch {
+      // sin peso, la fila queda vacía
+    }
+  };
+
   const cargar = async (mas = false) => {
     if (!bucket.value) return;
     cargando.value = true;
@@ -40,6 +52,7 @@ export const useArchivos = () => {
       filas.value = mas ? [...filas.value, ...nuevas] : nuevas;
       hayMas.value = data.truncated;
       siguiente.value = data.next;
+      if (data.prefixes.length) pesarCarpetas();
     } catch (error) {
       mostrarNotify("warning", mensajeError(error));
       if (!mas) filas.value = [];

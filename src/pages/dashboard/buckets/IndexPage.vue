@@ -80,9 +80,6 @@
             </template>
 
             <template v-slot:top-right>
-              <q-btn outline color="primary" icon="bar_chart" :label="$q.screen.xs ? undefined : 'Métricas'" class="q-mr-xs" to="/metricas">
-                <q-tooltip>Métricas de todos los buckets</q-tooltip>
-              </q-btn>
               <q-btn
                 v-if="authStore.esAdmin && !$q.screen.xs"
                 outline

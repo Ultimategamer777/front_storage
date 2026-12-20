@@ -79,12 +79,6 @@
         </q-breadcrumbs>
         <div class="col-auto row items-center no-wrap q-gutter-x-sm">
           <BarraUso v-if="actual && !$q.screen.xs" :usado="actual.bytes" :cuota="actual.quota" />
-          <q-btn round unelevated text-color="primary" class="btn-suave" icon="bar_chart" :to="{ name: 'index.metricas', query: { bucket } }">
-            <q-tooltip>Métricas de este bucket</q-tooltip>
-          </q-btn>
-          <q-btn round unelevated text-color="primary" class="btn-suave" icon="vpn_key" :to="{ name: 'index.claves', query: { bucket } }">
-            <q-tooltip>Claves de acceso de este bucket</q-tooltip>
-          </q-btn>
           <q-btn v-if="authStore.esAdmin && actual" round unelevated text-color="primary" class="btn-suave gira" icon="settings" @click="ajustes = true">
             <q-tooltip>Ajustes del bucket</q-tooltip>
           </q-btn>
