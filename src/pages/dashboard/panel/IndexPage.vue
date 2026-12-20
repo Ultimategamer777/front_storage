@@ -1,8 +1,9 @@
 <script setup>
+  import DiscoServidor from "./components/DiscoServidor.vue";
   import UsoBuckets from "./components/UsoBuckets.vue";
   import { usePanel } from "./composables/usePanel";
 
-  const { tarjetas, porUso, isLoading } = usePanel();
+  const { tarjetas, porUso, disco, isLoading } = usePanel();
 </script>
 
 <template>
@@ -20,6 +21,7 @@
         </q-card>
       </div>
 
+      <DiscoServidor v-if="disco" :info="disco" />
       <UsoBuckets :buckets="porUso" :cargando="isLoading" />
     </div>
   </div>

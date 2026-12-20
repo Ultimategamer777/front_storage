@@ -1,9 +1,12 @@
 import { useBuckets } from "src/composables/useBuckets";
 import { bytes } from "src/utils/formato";
+import { useAuthStorageStore } from "stores/auth-storage";
+import { useDisco } from "./useDisco";
 
 // Totales y uso de los buckets
 export const usePanel = () => {
   const { buckets, isLoading } = useBuckets();
+  const authStore = useAuthStorageStore();
 
   const totales = computed(() => ({
     buckets: buckets.value.length,
@@ -19,5 +22,7 @@ export const usePanel = () => {
 
   const porUso = computed(() => [...buckets.value].sort((a, b) => b.bytes - a.bytes));
 
-  return { tarjetas, porUso, isLoading };
+  const { info: disco } = useDisco(computed(() => totales.value.bytes), computed(() => authStore.esAdmin));
+
+  return { tarjetas, porUso, disco, isLoading };
 };
