@@ -19,7 +19,7 @@ const onSubmit = async () => {
   loading.value = true;
   try {
     const { data } = await api.post('/_admin/login', form.value);
-    useAuthStorageStore().setSesion(data.token, data.user);
+    useAuthStorageStore().setSesion(data.token, data.user, data.expiresAt);
     await router.push({ name: 'dashboard' });
   } catch (error) {
     mostrarNotify('warning', mensajeError(error));

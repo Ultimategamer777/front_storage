@@ -19,7 +19,7 @@ export const usePerfil = () => {
     try {
       const { data } = await api.post("/_admin/me/password", { current: form.value.current, new: form.value.new });
       // El servicio cierra todas las sesiones y devuelve una nueva para esta
-      authStore.token = data.token;
+      authStore.setSesion(data.token, authStore.user, data.expiresAt);
       form.value = { current: "", new: "", repetir: "" };
       mostrarNotify("positive", "Contraseña actualizada");
     } catch (error) {

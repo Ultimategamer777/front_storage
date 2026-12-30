@@ -10,6 +10,7 @@ export interface Usuario {
 interface AuthStorageState {
   token:    string;
   user:     Usuario | null;
+  expira:   string; // fecha ISO en la que vence la sesión
   modeDark: boolean;
   drawer:   boolean;
 }
@@ -18,6 +19,7 @@ export const useAuthStorageStore = defineStore(`auth/storage/${ import.meta.env.
   state: (): AuthStorageState => ({
     token: '',
     user: null,
+    expira: '',
     modeDark: false,
     drawer: false,
   }),
@@ -28,9 +30,10 @@ export const useAuthStorageStore = defineStore(`auth/storage/${ import.meta.env.
     esAdmin: (state) => state.user?.role === 'admin',
   },
   actions: {
-    setSesion(token: string, user: Usuario) {
+    setSesion(token: string, user: Usuario, expira: string) {
       this.token = token;
       this.user = user;
+      this.expira = expira;
     },
     setModeDark(mode: boolean) {
       this.modeDark = mode;
@@ -38,6 +41,7 @@ export const useAuthStorageStore = defineStore(`auth/storage/${ import.meta.env.
     resetValues() {
       this.token = '';
       this.user = null;
+      this.expira = '';
     },
   },
 });
