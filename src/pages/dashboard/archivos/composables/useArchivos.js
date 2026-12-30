@@ -17,9 +17,13 @@ export const useArchivos = () => {
 
   const filas = ref([]);
   const cargando = ref(false);
-  const hayMas = ref(false);
-  const siguiente = ref("");
   const filter = ref("");
+  // Paginado por cursor: cursores[i] = desde dónde empieza la página i+1
+  const porPagina = ref(10);
+  const cursores = ref([""]);
+  const siguiente = ref("");
+  const pagina = computed(() => cursores.value.length);
+  let pedido = 0; // descarta respuestas de peticiones anteriores
 
   // El peso de las carpetas llega aparte para no retrasar el listado
   const pesarCarpetas = async () => {
@@ -33,34 +37,48 @@ export const useArchivos = () => {
     }
   };
 
-  const cargar = async (mas = false) => {
+  const cargar = async () => {
     if (!bucket.value) return;
+    const turno = ++pedido;
     cargando.value = true;
     try {
       const { data } = await api.get(`/_admin/buckets/${bucket.value}/objects`, {
-        params: { prefix: prefijo.value, delimiter: "/", max: 200, after: mas ? siguiente.value : "" },
+        params: {
+          prefix: prefijo.value, delimiter: "/", max: porPagina.value,
+          after: cursores.value.at(-1), filter: filter.value || "",
+        },
       });
+      if (turno !== pedido) return;
       const nuevas = [
         ...data.prefixes.map((p) => ({
           tipo: "carpeta", key: p, nombre: p.slice(prefijo.value.length).replace(/\/$/, ""),
         })),
-        ...data.objects.filter((o) => !o.key.endsWith("/")).map((o) => ({ // "x/" = marcador de carpeta vacía
+        ...data.objects.map((o) => ({
           tipo: "archivo", key: o.key, nombre: o.key.slice(prefijo.value.length),
           size: o.size, contentType: o.contentType, modified: o.modified,
         })),
       ];
-      filas.value = mas ? [...filas.value, ...nuevas] : nuevas;
-      hayMas.value = data.truncated;
-      siguiente.value = data.next;
+      // se borró lo último de la página: volver a la anterior
+      if (!nuevas.length && pagina.value > 1) return anterior();
+      filas.value = nuevas;
+      siguiente.value = data.truncated ? data.next : "";
       if (data.prefixes.length) pesarCarpetas();
     } catch (error) {
+      if (turno !== pedido) return;
       mostrarNotify("warning", mensajeError(error));
-      if (!mas) filas.value = [];
+      filas.value = [];
+      siguiente.value = "";
     }
     cargando.value = false;
   };
 
-  watch([bucket, prefijo], () => { filter.value = ""; cargar(); }, { immediate: true });
+  const desdeElInicio = () => { cursores.value = [""]; cargar(); };
+  const anterior = () => { cursores.value.pop(); cargar(); };
+  const proxima = () => { cursores.value.push(siguiente.value); cargar(); };
+
+  // al cambiar de carpeta se limpia la búsqueda; en los tres casos se vuelve a la página 1
+  watch([bucket, prefijo], () => { filter.value = ""; });
+  watch([bucket, prefijo, filter, porPagina], desdeElInicio, { immediate: true });
 
   // ── navegación ──
   const migas = computed(() => {
@@ -130,7 +148,8 @@ export const useArchivos = () => {
   };
 
   return {
-    bucket, prefijo, actual, filas, cargando, hayMas, filter, migas,
+    bucket, prefijo, actual, filas, cargando, filter, migas,
+    porPagina, pagina, siguiente, anterior, proxima,
     cargar, irA, nuevaCarpeta, eliminar, eliminarCarpeta, refrescar,
   };
 };

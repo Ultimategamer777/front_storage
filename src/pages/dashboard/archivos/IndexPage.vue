@@ -15,7 +15,8 @@
   const $q = useQuasar();
   const { authStore } = useHelpers();
   const {
-    bucket, prefijo, actual, filas, cargando, hayMas, filter, migas,
+    bucket, prefijo, actual, filas, cargando, filter, migas,
+    porPagina, pagina, siguiente, anterior, proxima,
     cargar, irA, nuevaCarpeta, eliminar, eliminarCarpeta, refrescar,
   } = useArchivos();
   const { arrastrando, subidas, alElegir, alSoltar } = useSubidas({
@@ -32,7 +33,7 @@
   const ver = (f) => refVista.value.onVer(f);
 
   const columns = [
-    { name: "nombre",   label: "Nombre",      field: "nombre", align: "left", sortable: true },
+    { name: "nombre",   label: "Nombre",      field: "nombre", align: "left" },
     { name: "tipo",     label: "Tipo",        field: "contentType", align: "center" },
     { name: "size",     label: "Tamaño",      field: "size", align: "center", format: (v) => (v == null ? "" : bytes(v)) },
     { name: "modified", label: "Modificado",  field: "modified", align: "center", format: (v) => (v ? fecha(v) : "") },
@@ -101,7 +102,6 @@
             :columns="columnasTabla"
             :loading="cargando"
             row-key="key"
-            :filter="filter"
             v-model:pagination="pagination"
             hide-pagination
           >
@@ -219,9 +219,14 @@
             </template>
 
             <template v-slot:bottom>
-              <div class="row items-center full-width justify-between">
-                <span class="text-grey-6 text-caption">{{ filas.length }} elementos</span>
-                <q-btn v-if="hayMas" flat color="primary" label="Cargar más" :loading="cargando" @click="cargar(true)" />
+              <div class="row items-center full-width justify-end q-gutter-x-md">
+                <span class="text-grey-7 text-caption">Por página</span>
+                <q-select v-model="porPagina" :options="[10, 25, 50, 100]" borderless dense options-dense />
+                <span class="text-grey-7 text-caption">Página {{ pagina }}</span>
+                <div>
+                  <q-btn flat round dense icon="chevron_left" :disable="pagina === 1 || cargando" @click="anterior" />
+                  <q-btn flat round dense icon="chevron_right" :disable="!siguiente || cargando" @click="proxima" />
+                </div>
               </div>
             </template>
           </q-table>
