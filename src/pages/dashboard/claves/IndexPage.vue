@@ -5,7 +5,8 @@
   import MenuAccionesFila from "src/components/MenuAccionesFila.vue";
   import FormClave from "./components/FormClave.vue";
   import DatosConexion from "./components/DatosConexion.vue";
-  import { useClaves, useListaClaves } from "./composables/useClaves";
+  import { useClaves } from "./composables/useClaves";
+  import { usePaginado } from "src/composables/usePaginado";
 
   const $q = useQuasar();
   const route = useRoute();
@@ -14,7 +15,9 @@
 
   // Filtro por bucket (el ISP siempre ve solo el suyo)
   const filtroBucket = ref(route.query.bucket || "");
-  const { claves, isLoading } = useListaClaves(filtroBucket);
+  const { rows, loading, filter, pagination, onRequest } = usePaginado(
+    "claves", "/_admin/keys", computed(() => ({ bucket: filtroBucket.value }))
+  );
   const { copiar, eliminar } = useClaves();
 
   const refFormClave = ref(null);
@@ -28,7 +31,6 @@
   const columnasTabla = computed(() =>
     $q.screen.xs ? columns.map((c) => (c.name === "acciones" ? { ...c, label: "" } : c)) : columns
   );
-  const pagination = ref({ rowsPerPage: 10 });
 
   // secretos visibles
   const visibles = ref({});
@@ -47,11 +49,14 @@
         <q-card flat class="shadow_custom">
           <q-table
             class="tabla-acciones-fija"
-            :rows="claves"
+            :rows="rows"
             :columns="columnasTabla"
-            :loading="isLoading"
+            :loading="loading"
             row-key="accessKey"
+            :filter="filter"
             v-model:pagination="pagination"
+            :rows-per-page-options="[10, 15, 20, 0]"
+            @request="onRequest"
             no-data-label="No hay claves"
           >
             <template v-slot:loading>
@@ -90,7 +95,10 @@
                 class="q-mr-sm"
                 style="min-width: 180px"
               />
-              <q-btn v-if="!$q.screen.xs" outline color="primary" label="Nueva clave" @click="refFormClave.onCreated(filtroBucket)" />
+              <q-btn v-if="!$q.screen.xs" outline color="primary" label="Nueva clave" class="q-mr-sm" @click="refFormClave.onCreated(filtroBucket)" />
+              <q-input outlined dense debounce="300" v-model.trim="filter" placeholder="Buscar...">
+                <template v-slot:append><q-icon name="search" /></template>
+              </q-input>
             </template>
 
             <template v-slot:body-cell-bucket="props">

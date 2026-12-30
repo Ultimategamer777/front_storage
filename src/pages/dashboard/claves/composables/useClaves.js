@@ -1,17 +1,8 @@
-import { useQuery, useQueryClient } from "@tanstack/vue-query";
+import { useQueryClient } from "@tanstack/vue-query";
 import { copyToClipboard } from "quasar";
 import useHelpers from "src/composables/useHelpers";
 
 // Clave: { accessKey, secretKey, bucket }  ·  bucket "" = global
-export const useListaClaves = (filtroBucket) => {
-  const { api } = useHelpers();
-  const { data, isLoading } = useQuery({
-    queryKey: ["claves", filtroBucket],
-    queryFn: async () => (await api.get("/_admin/keys", { params: { bucket: filtroBucket.value } })).data,
-  });
-  return { claves: computed(() => data.value ?? []), isLoading };
-};
-
 export const useClaves = () => {
   const queryClient = useQueryClient();
   const { api, mostrarNotify, confirmar, mensajeError } = useHelpers();

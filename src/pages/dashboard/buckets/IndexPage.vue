@@ -1,6 +1,6 @@
 <script setup>
   import useHelpers from "src/composables/useHelpers";
-  import { useBuckets } from "src/composables/useBuckets";
+  import { usePaginado } from "src/composables/usePaginado";
   import { fecha } from "src/utils/formato";
   import { useQuasar } from "quasar";
   import MenuAccionesFila from "src/components/MenuAccionesFila.vue";
@@ -11,7 +11,7 @@
   const $q = useQuasar();
   const router = useRouter();
   const { authStore } = useHelpers();
-  const { buckets, isLoading } = useBuckets();
+  const { rows, loading, filter, pagination, onRequest } = usePaginado("buckets", "/_admin/buckets");
   const { eliminar } = useBucket();
 
   const refFormBucket = ref(null);
@@ -27,9 +27,6 @@
   const columnasTabla = computed(() =>
     $q.screen.xs ? columns.map((c) => (c.name === "acciones" ? { ...c, label: "" } : c)) : columns
   );
-
-  const filter = ref("");
-  const pagination = ref({ rowsPerPage: 10 });
 
   const acciones = (b) => [
     { label: "Explorar archivos", icon: "folder_open", onClick: () => router.push(`/buckets/${b.name}`) },
@@ -47,12 +44,14 @@
           <q-table
             class="tabla-acciones-fija"
             title-class="text-grey-7 text-h6"
-            :rows="buckets"
-            :loading="isLoading"
+            :rows="rows"
+            :loading="loading"
             :columns="columnasTabla"
             row-key="name"
             :filter="filter"
             v-model:pagination="pagination"
+            :rows-per-page-options="[10, 15, 20, 0]"
+            @request="onRequest"
             no-data-label="No hay buckets"
             :table-row-class-fn="() => 'cursor-pointer'"
             @row-click="(_, row) => router.push(`/buckets/${row.name}`)"
